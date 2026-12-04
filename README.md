@@ -1,6 +1,8 @@
 # Quran_Data
 
-The Quran data shared by the three apps: the website ([Quran](../Quran)), [Quran_Android](../Quran_Android) and [Quran_iOS](../Quran_iOS).
+The Quran data shared by the three apps: the website ([Quran-On-Web](https://github.com/ahmad-anbarje/Quran-On-Web)), [Quran_Android](https://github.com/ahmad-anbarje/Quran_Android) and Quran_iOS.
+
+Clone it beside them (`Quran`, `Quran_Android`, `Quran_iOS`); `sync.py` copies into those folders.
 
 Change data here, never in an app. Each app keeps a copy made by `sync.py`.
 
