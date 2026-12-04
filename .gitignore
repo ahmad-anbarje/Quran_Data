@@ -1,0 +1,5 @@
+__pycache__/
+*.pyc
+
+# The King Fahd Complex program the v4 fonts were checked against; downloaded again from its source.txt
+other sources/

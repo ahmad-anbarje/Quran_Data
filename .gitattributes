@@ -1,0 +1,2 @@
+# Every file is kept byte for byte: the apps' copies are compared with these, so a line ending changed on checkout would be drift
+* -text

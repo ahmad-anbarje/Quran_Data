@@ -1,0 +1,327 @@
+{
+  "projects": {
+    "web": "../Quran",
+    "android": "../Quran_Android",
+    "ios": "../Quran_iOS"
+  },
+  "data": [
+    {
+      "name": "Surah list",
+      "from": "quran/surahs.json",
+      "to": {
+        "web": "public/data/surahs.json",
+        "android": "app/src/main/assets/data/surahs.json",
+        "ios": "Quran/Resources/Data/surahs.json"
+      }
+    },
+    {
+      "name": "Quran text, simple",
+      "from": "quran/text-simple.txt",
+      "to": {
+        "web": "public/data/quran-simple.txt",
+        "android": "app/src/main/assets/data/quran-simple.txt",
+        "ios": "Quran/Resources/Data/quran-simple.txt"
+      }
+    },
+    {
+      "name": "Quran text, pointed",
+      "from": "quran/text-uthmani.txt",
+      "to": {
+        "web": "data/quran-uthmani.txt",
+        "android": "app/src/main/assets/data/quran-uthmani.txt"
+      }
+    },
+    {
+      "name": "Mushaf v4: layout",
+      "from": "mushaf/v4/app/layout.json",
+      "to": {
+        "web": {
+          "path": "public/data/mushaf-v4.json",
+          "from": "mushaf/v4/web/layout.json"
+        },
+        "android": "app/src/main/assets/data/mushaf.json",
+        "ios": "Quran/Resources/Data/mushaf.json"
+      }
+    },
+    {
+      "name": "Mushaf v4: fonts",
+      "from": "mushaf/v4/app/fonts",
+      "to": {
+        "web": {
+          "path": "public/fonts/v4",
+          "from": "mushaf/v4/web/fonts",
+          "note": "a font a page (woff2)"
+        },
+        "android": {
+          "path": "app/src/main/fonts-qcf4",
+          "files": "q*.ttf"
+        },
+        "ios": {
+          "path": "Quran/Resources/Fonts",
+          "files": "q*.ttf"
+        }
+      }
+    },
+    {
+      "name": "Mushaf v4: glyph tables",
+      "from": "mushaf/v4/app/glyphs",
+      "to": {
+        "android": {
+          "path": "app/src/main/fonts-qcf4",
+          "files": "gq*.txt"
+        },
+        "ios": {
+          "note": "read from the fonts"
+        },
+        "web": {
+          "note": "read from the fonts"
+        }
+      }
+    },
+    {
+      "name": "Surah names: font",
+      "from": "mushaf/surah-names/app/fonts",
+      "to": {
+        "web": {
+          "path": "public/fonts/sura-names.woff2",
+          "from": "mushaf/surah-names/web/fonts/sura-names.woff2"
+        },
+        "android": {
+          "path": "app/src/main/fonts-qcf4",
+          "files": "sura-names.ttf"
+        },
+        "ios": {
+          "path": "Quran/Resources/Fonts",
+          "files": "sura-names.ttf"
+        }
+      }
+    },
+    {
+      "name": "Surah names: glyph table",
+      "from": "mushaf/surah-names/app/glyphs",
+      "to": {
+        "android": {
+          "path": "app/src/main/fonts-qcf4",
+          "files": "gsura-names.txt"
+        },
+        "ios": {
+          "note": "read from the font"
+        },
+        "web": {
+          "note": "read from the font"
+        }
+      }
+    },
+    {
+      "name": "Mushaf Tajweed: layout",
+      "from": "mushaf/tajweed/app/layout.json",
+      "to": {
+        "web": {
+          "path": "public/data/mushaf-tj.json",
+          "from": "mushaf/tajweed/web/layout.json"
+        },
+        "android": "app/src/main/assets/data/mushaf-tajweed.json"
+      }
+    },
+    {
+      "name": "Mushaf Tajweed: fonts",
+      "from": "mushaf/tajweed/app/fonts",
+      "to": {
+        "web": {
+          "path": "public/fonts/tj",
+          "from": "mushaf/tajweed/web/fonts",
+          "note": "a font a page (woff2)"
+        },
+        "android": {
+          "path": "app/src/main/fonts-tajweed",
+          "files": "tj*.otf"
+        }
+      }
+    },
+    {
+      "name": "Mushaf Tajweed: glyph tables",
+      "from": "mushaf/tajweed/app/glyphs",
+      "to": {
+        "android": {
+          "path": "app/src/main/fonts-tajweed",
+          "files": "gt*.txt"
+        },
+        "web": {
+          "note": "read from the fonts"
+        }
+      }
+    },
+    {
+      "name": "Mushaf Tajweed: medallions",
+      "from": "mushaf/tajweed/web/medallions",
+      "to": {
+        "web": "public/fonts/tjb",
+        "android": {
+          "note": "drawn from the page fonts"
+        }
+      }
+    },
+    {
+      "name": "Mushaf Tajweed: rules per word",
+      "from": "mushaf/tajweed/web/rules",
+      "to": {
+        "web": "public/data/tajweed",
+        "android": {
+          "note": "read from the page fonts"
+        }
+      }
+    },
+    {
+      "name": "End pages",
+      "from": "mushaf/v4/app/end-pages.json",
+      "to": {
+        "android": "app/src/main/assets/data/end-pages.json"
+      }
+    },
+    {
+      "name": "Translations: texts",
+      "from": "translations",
+      "to": {
+        "web": {
+          "path": "public/data/translation",
+          "skip": [
+            "index.json"
+          ],
+          "note": "all 127"
+        },
+        "android": {
+          "path": "app/src/main/assets/site/translation",
+          "languages": [
+            "ar",
+            "en",
+            "ur",
+            "id",
+            "bn",
+            "tr",
+            "fr",
+            "fa",
+            "hi",
+            "ms",
+            "es",
+            "ru",
+            "de",
+            "zh"
+          ],
+          "note": "31 inside, the rest from the website"
+        }
+      }
+    },
+    {
+      "name": "Translations: list",
+      "from": "translations/index.json",
+      "to": {
+        "web": "public/data/translations.json",
+        "android": "app/src/main/assets/site/translations.json"
+      }
+    },
+    {
+      "name": "Tafsir al-Muyassar",
+      "from": "tafsir/muyassar",
+      "to": {
+        "web": "public/data/tafsir/muyassar",
+        "android": "app/src/main/assets/site/tafsir/muyassar"
+      }
+    },
+    {
+      "name": "Words: meanings",
+      "from": "words/meaning",
+      "to": {
+        "web": {
+          "path": "public/data/meaning",
+          "note": "en bn fa hi id tr ur"
+        },
+        "android": {
+          "path": "app/src/main/assets/site/meaning",
+          "only": [
+            "bn",
+            "fa",
+            "hi",
+            "id",
+            "tr",
+            "ur"
+          ],
+          "note": "bn fa hi id tr ur (English below)"
+        }
+      }
+    },
+    {
+      "name": "Words: meanings, English list",
+      "from": "words/lists/meaning-en.txt",
+      "to": {
+        "android": "app/src/main/assets/data/word-meaning.txt"
+      }
+    },
+    {
+      "name": "Words: pronunciation, Latin",
+      "from": "words/pronunciation/latin",
+      "to": {
+        "web": "public/data/translit"
+      }
+    },
+    {
+      "name": "Words: pronunciation, Latin list",
+      "from": "words/lists/pronunciation-latin.txt",
+      "to": {
+        "android": "app/src/main/assets/data/translit.txt"
+      }
+    },
+    {
+      "name": "Words: pronunciation, Hindi list",
+      "from": "words/lists/pronunciation-hindi.txt",
+      "to": {
+        "android": "app/src/main/assets/data/translit-hi.txt"
+      }
+    },
+    {
+      "name": "Recitation: reciters",
+      "from": "recitation/recitations.json",
+      "to": {
+        "web": "public/data/recitations.json",
+        "android": "app/src/main/assets/data/recitations.json"
+      }
+    },
+    {
+      "name": "Recitation: timings",
+      "from": "recitation/timing",
+      "to": {
+        "web": {
+          "path": "public/surah",
+          "files": "*.timing.json"
+        },
+        "android": {
+          "path": "app/src/main/assets/surah",
+          "files": "*.timing.json"
+        }
+      }
+    },
+    {
+      "name": "Update check: checker",
+      "root": "repo",
+      "from": "tools/updates/check.js",
+      "to": {
+        "web": "mcp/src/updates/check.js"
+      }
+    },
+    {
+      "name": "Update check: sources",
+      "root": "repo",
+      "from": "sources.json",
+      "to": {
+        "web": "mcp/src/updates/sources.json"
+      }
+    },
+    {
+      "name": "Update check: origins",
+      "root": "repo",
+      "from": "origins.json",
+      "to": {
+        "web": "mcp/src/updates/origins.json"
+      }
+    }
+  ]
+}
