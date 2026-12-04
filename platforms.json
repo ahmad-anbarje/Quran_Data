@@ -49,8 +49,7 @@
       "to": {
         "web": {
           "path": "public/fonts/v4",
-          "from": "mushaf/v4/web/fonts",
-          "note": "a font a page (woff2)"
+          "from": "mushaf/v4/web/fonts"
         },
         "android": {
           "path": "app/src/main/fonts-qcf4",
@@ -69,12 +68,6 @@
         "android": {
           "path": "app/src/main/fonts-qcf4",
           "files": "gq*.txt"
-        },
-        "ios": {
-          "note": "read from the fonts"
-        },
-        "web": {
-          "note": "read from the fonts"
         }
       }
     },
@@ -103,12 +96,6 @@
         "android": {
           "path": "app/src/main/fonts-qcf4",
           "files": "gsura-names.txt"
-        },
-        "ios": {
-          "note": "read from the font"
-        },
-        "web": {
-          "note": "read from the font"
         }
       }
     },
@@ -129,8 +116,7 @@
       "to": {
         "web": {
           "path": "public/fonts/tj",
-          "from": "mushaf/tajweed/web/fonts",
-          "note": "a font a page (woff2)"
+          "from": "mushaf/tajweed/web/fonts"
         },
         "android": {
           "path": "app/src/main/fonts-tajweed",
@@ -145,9 +131,6 @@
         "android": {
           "path": "app/src/main/fonts-tajweed",
           "files": "gt*.txt"
-        },
-        "web": {
-          "note": "read from the fonts"
         }
       }
     },
@@ -155,20 +138,14 @@
       "name": "Mushaf Tajweed: medallions",
       "from": "mushaf/tajweed/web/medallions",
       "to": {
-        "web": "public/fonts/tjb",
-        "android": {
-          "note": "drawn from the page fonts"
-        }
+        "web": "public/fonts/tjb"
       }
     },
     {
       "name": "Mushaf Tajweed: rules per word",
       "from": "mushaf/tajweed/web/rules",
       "to": {
-        "web": "public/data/tajweed",
-        "android": {
-          "note": "read from the page fonts"
-        }
+        "web": "public/data/tajweed"
       }
     },
     {
@@ -186,8 +163,7 @@
           "path": "public/data/translation",
           "skip": [
             "index.json"
-          ],
-          "note": "all 127"
+          ]
         },
         "android": {
           "path": "app/src/main/assets/site/translation",
@@ -206,8 +182,7 @@
             "ru",
             "de",
             "zh"
-          ],
-          "note": "31 inside, the rest from the website"
+          ]
         }
       }
     },
@@ -232,8 +207,7 @@
       "from": "words/meaning",
       "to": {
         "web": {
-          "path": "public/data/meaning",
-          "note": "en bn fa hi id tr ur"
+          "path": "public/data/meaning"
         },
         "android": {
           "path": "app/src/main/assets/site/meaning",
@@ -244,8 +218,7 @@
             "id",
             "tr",
             "ur"
-          ],
-          "note": "bn fa hi id tr ur (English below)"
+          ]
         }
       }
     },

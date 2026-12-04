@@ -1,8 +1,7 @@
-"""Copies the data each project ships from data/ into it, as platforms.json says; checks copies; prints who ships what.
+"""Copies the data each project ships from data/ into it, as platforms.json says, and checks the copies.
 
   python tools/sync.py android ios web     copy into those projects (or: all)
   python tools/sync.py --check all         report copies that differ from data/ and files with no origin, change nothing
-  python tools/sync.py --table             the table of which project ships which data, as Markdown
   add --verbose to list each file, not only how many in each kind of data
 """
 import filecmp, fnmatch, json, os, shutil, sys
@@ -16,15 +15,14 @@ PROJECTS = PLAN['projects']
 
 
 class Copy:
-    """One project's copy of an item: where it goes, what in data/ it is made from, its note in the table,
-    and which of a folder's own entries it takes (None: all)."""
+    """One project's copy of an item: where it goes, what in data/ it is made from, and which of a folder's own
+    entries it takes (None: all)."""
 
     def __init__(self, item, t):
         t = {'path': t} if isinstance(t, str) else t
         self.path = t.get('path')
         # Paths are in data/, or, for the tools a project runs too, in this repo's own root
         self.src = os.path.join(HOME if item.get('root') == 'repo' else DATA, t.get('from', item['from']))
-        self.note = t.get('note')
         names, ext, skip = t.get('only'), t.get('ext'), t.get('skip', [])
         if 'languages' in t:
             # A folder of translations, taken for these languages only, as the list of translations names them
@@ -120,33 +118,8 @@ def sync(project, check, verbose):
     return changed
 
 
-MARK_START, MARK_END = '<!-- table: tools/sync.py --table -->', '<!-- /table -->'
-
-
-def table():
-    """Prints the table and writes it into the README between its marks, so the README never drifts from platforms.json."""
-    names = list(PROJECTS)
-    rows = ['| Data | ' + ' | '.join(names) + ' |', '|---|' + '---|' * len(names)]
-    for item in PLAN['data']:
-        cells = []
-        for p in names:
-            c = copy_of(item, p)
-            cells.append(c.note or '✓' if c else '—')
-        rows.append(f"| {item['name']} | " + ' | '.join(cells) + ' |')
-    text = '\n'.join(rows)
-    print(text)
-    readme = os.path.join(HOME, 'README.md')
-    doc = open(readme, encoding='utf-8').read()
-    start, end = doc.find(MARK_START), doc.find(MARK_END)
-    if start >= 0 and end > start:
-        doc = doc[:start + len(MARK_START)] + '\n' + text + '\n' + doc[end:]
-        open(readme, 'w', encoding='utf-8', newline='\n').write(doc)
-
-
 def main(args):
     sys.stdout.reconfigure(encoding='utf-8')
-    if '--table' in args:
-        return table()
     check = '--check' in args
     chosen = [a for a in args if not a.startswith('--')]
     if chosen == ['all'] or not chosen:

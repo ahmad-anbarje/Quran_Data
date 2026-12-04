@@ -115,18 +115,10 @@ def describe(o, names):
     return f'by hand: {o["hand"]}'
 
 
-APPS = {'web': 'Website', 'android': 'Android', 'ios': 'iOS'}
-
-
-def used_by(o):
-    used = o.get('used', {})
-    return ', '.join(APPS[a] + (' (some)' if used[a] == 'part' else '') for a in APPS if a in used) or 'builds only'
-
-
 def table(origins, sources):
     names = {s['id']: s['name'] for s in sources}
-    rows = ['| File | Used for | Comes from | Used by |', '|---|---|---|---|']
-    rows += [f'| `{o["path"]}` | {o.get("use", "")} | {describe(o, names)} | {used_by(o)} |' for o in origins]
+    rows = ['| File | Used for | Comes from |', '|---|---|---|']
+    rows += [f'| `{o["path"]}` | {o["use"]} | {describe(o, names)} |' for o in origins]
     return '\n'.join(rows)
 
 
