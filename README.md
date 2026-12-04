@@ -38,39 +38,81 @@ platforms.json   where each app keeps its copy
 Written by `python tools/origins.py`; do not edit by hand.
 
 <!-- origins: tools/origins.py -->
-| File | Used for | Comes from |
-|---|---|---|
-| `data/quran/text-uthmani.txt` | The Arabic text with full marks: text pages, sharing ayahs, AI answers | downloaded: Tanzil: Quran text |
-| `data/quran/text-simple.txt` | The Arabic text without marks, for search | downloaded: Tanzil: Quran text |
-| `data/quran/surahs.json` | The surah list: names, ayah counts and pages | `tools/build-surahs.js`, from Quran.com API, https://alquran.cloud, `data/mushaf/v4/app/layout.json` |
-| `data/mushaf/v4/app/layout.json` | Which word sits on which line of each page, in the apps | `tools/build_v4.py`, from `sources/mushaf/quran-qcf4/`, `data/mushaf/v4/app/fonts/` |
-| `data/mushaf/v4/app/fonts/` | The mushaf page fonts the apps draw with | downloaded: nuqayah/qpc-fonts: v4 fonts |
-| `data/mushaf/v4/app/glyphs/` | Each glyph's width, which Android lays out lines by | `tools/build_v4.py`, from `data/mushaf/v4/app/fonts/` |
-| `data/mushaf/v4/app/end-pages.json` | The pages after the last surah, in Android | `tools/build_end_pages.py`, from `sources/mushaf/end-pages.txt` |
-| `data/mushaf/v4/web/layout.json` | Which word sits on which line of each page, on the website | `tools/build_v4_web.py`, from `data/mushaf/v4/app/layout.json` |
-| `data/mushaf/v4/web/fonts/` | The mushaf fonts the website draws with, one per page | `tools/build_v4_web.py`, from `data/mushaf/v4/app/fonts/` |
-| `data/mushaf/tajweed/app/layout.json` | The Tajweed mushaf's lines, in Android | `tools/build_tajweed.py`, from `data/mushaf/v4/app/layout.json`, `sources/mushaf/v2-layout.json` |
-| `data/mushaf/tajweed/app/fonts/` | The Tajweed colour fonts, one per page | downloaded: QUL: Tajweed fonts |
-| `data/mushaf/tajweed/app/glyphs/` | Each Tajweed glyph's width, for Android | `tools/build_tajweed.py`, from `data/mushaf/tajweed/app/fonts/` |
-| `data/mushaf/tajweed/web/` | The Tajweed mushaf on the website: lines, fonts, medallions, rules | `tools/build_tajweed_web.py`, from `data/mushaf/tajweed/app/` |
-| `data/mushaf/surah-names/app/fonts/` | Surah names in the mushaf's hand, in the apps | downloaded: Quran.com: surah-name font (Yusuf's name widened by hand to fit) |
-| `data/mushaf/surah-names/app/glyphs/` | Each surah name glyph's width, for Android | `tools/glyphs.py --write surah-names`, from `data/mushaf/surah-names/app/fonts/` |
-| `data/mushaf/surah-names/web/` | Surah names in the mushaf's hand, on the website | `tools/build_surah_names_web.py`, from `data/mushaf/surah-names/app/fonts/` |
-| `data/translations/index.json` | The list of translations to choose from | `tools/fetch_quranenc.py`, from QuranEnc: translations, Tanzil: translations, fawazahmed0/quran-api: Saheeh International |
-| `data/translations/sahih/` | Saheeh International, an English translation | downloaded: fawazahmed0/quran-api: Saheeh International |
-| `data/translations/tanzil-*/` | Translations in languages QuranEnc does not have | downloaded: Tanzil: translations |
-| `data/translations/<id>/` | The translations shown under each ayah | downloaded: QuranEnc: translations |
-| `data/tafsir/muyassar/` | Tafsir al-Muyassar, shown with each ayah | downloaded: fawazahmed0/quran-api: Tafsir al-Muyassar |
-| `data/words/meaning/en/` | Each word's English meaning, on the website | downloaded: npm: English word meanings |
-| `data/words/meaning/<lang>/` | Each word's meaning in other languages | downloaded: Quran.com API |
-| `data/words/pronunciation/latin/` | How each word sounds, in Latin letters, on the website | downloaded: Quran.com API |
-| `data/words/lists/meaning-en.txt` | Each word's English meaning, in Android | `tools/build_word_lists.py`, from `data/words/meaning/en/` |
-| `data/words/lists/pronunciation-latin.txt` | How each word sounds, in Latin letters, in Android | `tools/build_word_lists.py`, from `data/words/pronunciation/latin/` |
-| `data/words/lists/pronunciation-hindi.txt` | How each word sounds, in Hindi letters, in Android | `tools/build_hindi_pronunciation.py`, from `data/quran/text-uthmani.txt` |
-| `data/recitation/recitations.json` | The reciters to choose from | by hand: The reciters on our audio server |
-| `data/recitation/timing/` | When each ayah and word is recited, to follow the recitation | downloaded: Quran.com and QUL: recitation timings |
-| `sources/mushaf/quran-qcf4/` | Input for building the v4 layout | downloaded: npm: v4 layout (quran-qcf4) |
-| `sources/mushaf/qul-v4-layout/` | Reference the v4 layout is checked against | downloaded: QUL: v4 layout |
-| `sources/mushaf/v2-layout.json` | Input for the Tajweed layout, whose fonts number glyphs by its codes | downloaded: Quran.com API |
-| `sources/mushaf/end-pages.txt` | Input for building the end pages | by hand: Typed from the mushaf's last pages |
+### data/quran/
+
+| File | Used for | How | From |
+|---|---|---|---|
+| `text-uthmani.txt` | The Arabic text with full marks: text pages, sharing ayahs, AI answers | Downloaded | [Tanzil: Quran text](https://tanzil.net/download/) |
+| `text-simple.txt` | The Arabic text without marks, for search | Downloaded | [Tanzil: Quran text](https://tanzil.net/download/) |
+| `surahs.json` | The surah list: names, ayah counts and pages | Made by `build-surahs.js` | [Quran.com API](https://api.quran.com), [alquran.cloud](https://alquran.cloud), `data/mushaf/v4/app/layout.json` |
+
+### data/mushaf/v4/
+
+| File | Used for | How | From |
+|---|---|---|---|
+| `app/layout.json` | Which word sits on which line of each page, in the apps | Made by `build_v4.py` | `sources/mushaf/quran-qcf4/`, `app/fonts/` |
+| `app/fonts/` | The mushaf page fonts the apps draw with | Downloaded | [nuqayah/qpc-fonts: v4 fonts](https://github.com/nuqayah/qpc-fonts/tree/master/mushaf-v4-hafs) |
+| `app/glyphs/` | Each glyph's width, which Android lays out lines by | Made by `build_v4.py` | `app/fonts/` |
+| `app/end-pages.json` | The pages after the last surah, in Android | Made by `build_end_pages.py` | `sources/mushaf/end-pages.txt` |
+| `web/layout.json` | Which word sits on which line of each page, on the website | Made by `build_v4_web.py` | `app/layout.json` |
+| `web/fonts/` | The mushaf fonts the website draws with, one per page | Made by `build_v4_web.py` | `app/fonts/` |
+
+### data/mushaf/tajweed/
+
+| File | Used for | How | From |
+|---|---|---|---|
+| `app/layout.json` | The Tajweed mushaf's lines, in Android | Made by `build_tajweed.py` | `data/mushaf/v4/app/layout.json`, `sources/mushaf/v2-layout.json` |
+| `app/fonts/` | The Tajweed colour fonts, one per page | Downloaded | [QUL: Tajweed fonts](https://static-cdn.tarteel.ai/qul/fonts/quran_fonts/v4-tajweed/ttf/) |
+| `app/glyphs/` | Each Tajweed glyph's width, for Android | Made by `build_tajweed.py` | `app/fonts/` |
+| `web/` | The Tajweed mushaf on the website: lines, fonts, medallions, rules | Made by `build_tajweed_web.py` | `app/` |
+
+### data/mushaf/surah-names/
+
+| File | Used for | How | From |
+|---|---|---|---|
+| `app/fonts/` | Surah names in the mushaf's hand, in the apps | Downloaded | [Quran.com: surah-name font](https://static.qurancdn.com/fonts/quran/surah-names/v1/sura_names.woff2) (Yusuf's name widened by hand to fit) |
+| `app/glyphs/` | Each surah name glyph's width, for Android | Made by `glyphs.py --write surah-names` | `app/fonts/` |
+| `web/` | Surah names in the mushaf's hand, on the website | Made by `build_surah_names_web.py` | `app/fonts/` |
+
+### data/translations/
+
+| File | Used for | How | From |
+|---|---|---|---|
+| `index.json` | The list of translations to choose from | Made by `fetch_quranenc.py` | [QuranEnc: translations](https://quranenc.com), [Tanzil: translations](https://tanzil.net/trans/), [fawazahmed0/quran-api: Saheeh International](https://github.com/fawazahmed0/quran-api) |
+| `sahih/` | Saheeh International, an English translation | Downloaded | [fawazahmed0/quran-api: Saheeh International](https://github.com/fawazahmed0/quran-api) |
+| `tanzil-*/` | Translations in languages QuranEnc does not have | Downloaded | [Tanzil: translations](https://tanzil.net/trans/) |
+| `<id>/` | The translations shown under each ayah | Downloaded | [QuranEnc: translations](https://quranenc.com) |
+
+### data/tafsir/
+
+| File | Used for | How | From |
+|---|---|---|---|
+| `muyassar/` | Tafsir al-Muyassar, shown with each ayah | Downloaded | [fawazahmed0/quran-api: Tafsir al-Muyassar](https://github.com/fawazahmed0/quran-api) |
+
+### data/words/
+
+| File | Used for | How | From |
+|---|---|---|---|
+| `meaning/en/` | Each word's English meaning, on the website | Downloaded | [npm: English word meanings](https://www.npmjs.com/package/@kmaslesa/holy-quran-word-by-word-full-data) |
+| `meaning/<lang>/` | Each word's meaning in other languages | Downloaded | [Quran.com API](https://api.quran.com) |
+| `pronunciation/latin/` | How each word sounds, in Latin letters, on the website | Downloaded | [Quran.com API](https://api.quran.com) |
+| `lists/meaning-en.txt` | Each word's English meaning, in Android | Made by `build_word_lists.py` | `meaning/en/` |
+| `lists/pronunciation-latin.txt` | How each word sounds, in Latin letters, in Android | Made by `build_word_lists.py` | `pronunciation/latin/` |
+| `lists/pronunciation-hindi.txt` | How each word sounds, in Hindi letters, in Android | Made by `build_hindi_pronunciation.py` | `data/quran/text-uthmani.txt` |
+
+### data/recitation/
+
+| File | Used for | How | From |
+|---|---|---|---|
+| `recitations.json` | The reciters to choose from | By hand | The reciters on our audio server |
+| `timing/` | When each ayah and word is recited, to follow the recitation | Downloaded | [Quran.com and QUL: recitation timings](https://quran.com) |
+
+### sources/mushaf/
+
+| File | Used for | How | From |
+|---|---|---|---|
+| `quran-qcf4/` | Input for building the v4 layout | Downloaded | [npm: v4 layout (quran-qcf4)](https://www.npmjs.com/package/quran-qcf4) |
+| `qul-v4-layout/` | Reference the v4 layout is checked against | Downloaded | [QUL: v4 layout](https://qul.tarteel.ai/resources/mushaf-layout/19) |
+| `v2-layout.json` | Input for the Tajweed layout, whose fonts number glyphs by its codes | Downloaded | [Quran.com API](https://api.quran.com) |
+| `end-pages.txt` | Input for building the end pages | By hand | Typed from the mushaf's last pages |
 <!-- /origins -->

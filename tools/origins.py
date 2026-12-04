@@ -106,20 +106,42 @@ def with_usage(origins):
             for o in origins]
 
 
-def describe(o, names):
+def how(o):
     if 'source' in o:
-        return f'downloaded: {names[o["source"]]}' + (f' ({o["note"]})' if 'note' in o else '')
+        return 'Downloaded'
     if 'made' in o:
-        inputs = ', '.join(names.get(x, x if x.startswith('https://') else f'`{x}`') for x in o.get('from', []))
-        return f'`{o["made"]}`, from {inputs}'
-    return f'by hand: {o["hand"]}'
+        return 'Made by `' + o['made'].replace('tools/', '') + '`'
+    return 'By hand'
+
+
+def where(o, by_id, g):
+    """Where it comes from: the source linked to its address, the files it is made from (named within the folder
+    when they share it), or the hand note."""
+    def named(x):
+        if x in by_id:
+            return f'[{by_id[x]["name"]}]({by_id[x]["have"]["from"][0]})'
+        if x.startswith('https://'):
+            return f'[{x[8:]}]({x})'
+        return f'`{x[len(g) + 1:] if x.startswith(g + "/") else x}`'
+    if 'source' in o:
+        return named(o['source']) + (f' ({o["note"]})' if 'note' in o else '')
+    if 'made' in o:
+        return ', '.join(named(x) for x in o.get('from', []))
+    return o['hand']
 
 
 def table(origins, sources):
-    names = {s['id']: s['name'] for s in sources}
-    rows = ['| File | Used for | Comes from |', '|---|---|---|']
-    rows += [f'| `{o["path"]}` | {o["use"]} | {describe(o, names)} |' for o in origins]
-    return '\n'.join(rows)
+    """A table a folder, each file by its name within it."""
+    by_id = {s['id']: s for s in sources}
+    out, last = [], None
+    for o in origins:
+        g = group(o['path'])
+        if g != last:
+            out += ['', f'### {g}/', '', '| File | Used for | How | From |', '|---|---|---|---|']
+            last = g
+        name = o['path'][len(g) + 1:]
+        out.append(f'| `{name}` | {o["use"]} | {how(o)} | {where(o, by_id, g)} |')
+    return '\n'.join(out).strip()
 
 
 def write_readme(text):
