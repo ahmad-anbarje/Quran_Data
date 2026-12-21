@@ -31,7 +31,10 @@ tools/           fetch, build, check and copy
 sources.json     each outside source and how to take its updates
 origins.json     where each file comes from, what it is for, which apps use it
 platforms.json   where each app keeps its copy
+docs/            partner terms, e.g. IslamHouse / QuranEnc attribution
 ```
+
+Before changing translations or their attribution, read `docs/islamhouse-partnership.md`: QuranEnc translations must show `Source: QuranEnc.com` with the translation name and version number where they appear.
 
 ## Where the data comes from
 
