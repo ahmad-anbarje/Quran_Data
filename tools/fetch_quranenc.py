@@ -10,7 +10,8 @@ is QuranEnc's own SQLite download, one row an ayah, written as
     data/translations/<id>/<n>.json    one array a surah, one string an ayah
 
 and listed in data/translations/index.json with the credit QuranEnc gives it,
-in English and Arabic. A translation is only marked as the King Fahd Complex's
+in English and Arabic, and its title and version as QuranEnc publishes them: the
+apps show both under the text, as QuranEnc's terms ask. A translation is only marked as the King Fahd Complex's
 where QuranEnc says so. Footnotes are left out: the marks that point at them
 ([1], [١], ...) are taken out of the text, and nothing else in it is changed.
 
@@ -32,7 +33,7 @@ SITE = 'https://quranenc.com'
 CACHE = os.path.join(tempfile.gettempdir(), 'quranenc-cache')
 
 # Tafsir editions, not translations of the meanings
-TAFSIR = re.compile(r'mokhtasar|saadi|moyassar|^arabic_')
+TAFSIR = re.compile(r'mokhtasar|saadi|moyassar|^arabic_|^nepali_yaseer$')
 
 # The ids the reader already knows, so a remembered choice still finds its translation
 KEPT_IDS = {
@@ -50,6 +51,7 @@ TANZIL_MORE = {
     'cs.hrbek': ('cs', 'Czech', 'التشيكية', 'Čeština', 'Ivan Hrbek', 'إيفان هربك'),
     'cs.nykl': ('cs', 'Czech', 'التشيكية', 'Čeština', 'A. R. Nykl', 'ألويس ريتشارد نيكل'),
     'dv.divehi': ('dv', 'Divehi', 'الديفيهية', 'ދިވެހި', 'Office of the President of Maldives', 'مكتب رئيس جمهورية المالديف'),
+    'ms.basmeih': ('ms', 'Malay', 'الملايوية', 'Bahasa Melayu', 'Abdullah Muhammad Basmeih', 'عبد الله محمد باسمية'),
     'ku.asan': ('ckb', 'Kurdish', 'الكردية', 'کوردی', 'Burhan Muhammad-Amin', 'برهان محمد أمين'),
     'no.berg': ('no', 'Norwegian', 'النرويجية', 'Norsk', 'Einar Berg', 'أينار بيرغ'),
     'pl.bielawskiego': ('pl', 'Polish', 'البولندية', 'Polski', 'Józef Bielawski', 'يوزف بيلافسكي'),
@@ -76,7 +78,7 @@ def tanzil_rows(tid):
 ISO = {
     'afar': 'aa', 'albanian': 'sq', 'amharic': 'am', 'ankobambara': 'nqo', 'asante': 'ak',
     'assamese': 'as', 'azeri': 'az', 'belarusian': 'be', 'bengali': 'bn', 'bisayan': 'ceb',
-    'bosnian': 'bs', 'bulgarian': 'bg', 'chichewa': 'ny', 'chinese': 'zh', 'circassian': 'ady',
+    'bosnian': 'bs', 'bulgarian': 'bg', 'catalan': 'ca', 'chichewa': 'ny', 'chinese': 'zh', 'circassian': 'ady',
     'croatian': 'hr', 'dagbani': 'dag', 'dari': 'prs', 'dutch': 'nl', 'english': 'en',
     'french': 'fr', 'fulani': 'ff', 'georgian': 'ka', 'german': 'de', 'greek': 'el',
     'gujarati': 'gu', 'hausa': 'ha', 'hebrew': 'he', 'hindi': 'hi', 'ikirundi': 'rn',
@@ -101,7 +103,7 @@ OWN_NAME = {'ceb': ('Cebuano', 'السيبوانية'), 'ilp': ('Iranun', 'ال�
 NATIVE = {
     'aa': 'Qafaraf', 'sq': 'Shqip', 'am': 'አማርኛ', 'nqo': 'ߒߞߏ', 'ak': 'Akan', 'as': 'অসমীয়া',
     'az': 'Azərbaycanca', 'be': 'Беларуская', 'bn': 'বাংলা', 'ceb': 'Binisaya', 'bs': 'Bosanski',
-    'bg': 'Български', 'ny': 'Chichewa', 'zh': '中文', 'ady': 'Адыгабзэ', 'hr': 'Hrvatski',
+    'bg': 'Български', 'ca': 'Català', 'ny': 'Chichewa', 'zh': '中文', 'ady': 'Адыгабзэ', 'hr': 'Hrvatski',
     'dag': 'Dagbanli', 'prs': 'دری', 'nl': 'Nederlands', 'en': 'English', 'fr': 'Français',
     'ff': 'Fulfulde', 'ka': 'ქართული', 'de': 'Deutsch', 'el': 'Ελληνικά', 'gu': 'ગુજરાતી',
     'ha': 'Hausa', 'he': 'עברית', 'hi': 'हिन्दी', 'rn': 'Ikirundi', 'id': 'Bahasa Indonesia',
@@ -198,9 +200,9 @@ ARABIC = re.compile('[؀-ۿ]')
 def credit(key):
     """QuranEnc's own words for a translation: its language and who it is by, in each script.
 
-    A page's title runs "<surah> - <language> Translation (<variant>) - <by> - ... - Page Number 1";
-    the variant joins the credit, so the list groups by the language itself. None where a page
-    carries no title in that script (some English pages are titled only in Arabic)."""
+    A page's title runs "<surah> - <language> Translation (<variant>) - <by> - ... - <site>", once
+    with "- Page Number 1" after it; the variant joins the credit, so the list groups by the language
+    itself. None where a page carries no title in that script (some English pages are titled only in Arabic)."""
     cached = os.path.join(CACHE, key + '.credit.json')
     if os.path.exists(cached):
         return {k: tuple(v) if v else None for k, v in json.load(open(cached, encoding='utf-8')).items()}
@@ -208,7 +210,9 @@ def credit(key):
     for lang in ('en', 'ar'):
         html = get(f'{SITE}/{lang}/browse/{key}/1').decode('utf-8')
         parts = [p.strip() for p in re.search(r'<title>([^<]*)</title>', html).group(1).split(' - ')]
-        middle = parts[1:-2]
+        if re.match(r'Page Number|رقم الصفحة', parts[-1]):
+            parts = parts[:-1]
+        middle = parts[1:-1]
         head = middle[0]
         m = (re.match(r'(.+?) Translation(?: \((.+)\))?$', head, re.I) if lang == 'en'
              else re.match(r'الترجمة (.+?)(?: \((.+)\))?$', head))
@@ -217,6 +221,28 @@ def credit(key):
             continue
         by = ' · '.join(middle[1:] + ([m.group(2)] if m.group(2) else []))
         out[lang] = (m.group(1).strip(), by)
+    os.makedirs(CACHE, exist_ok=True)
+    with open(cached, 'w', encoding='utf-8') as f:
+        json.dump(out, f, ensure_ascii=False)
+    return out
+
+
+def edition(key):
+    """QuranEnc's title for a translation in English and Arabic, and its version, from the
+    Book its pages describe. Read as the text is taken, so the version is the text's own."""
+    cached = os.path.join(CACHE, key + '.edition.json')
+    if os.path.exists(cached):
+        return json.load(open(cached, encoding='utf-8'))
+    out = {'title': {}}
+    for lang in ('en', 'ar'):
+        html = get(f'{SITE}/{lang}/browse/{key}/1').decode('utf-8')
+        books = [b for block in re.findall(r'<script type="application/ld\+json">(.*?)</script>', html, re.S)
+                 for b in json.loads(block).get('@graph', []) if b.get('@type') == 'Book']
+        if len(books) != 1 or not books[0].get('version') or not books[0].get('name'):
+            raise SystemExit(f'{key}: no single Book with a name and version on its {lang} page')
+        out['title'][lang] = books[0]['name'].strip()
+        # One page can lag behind the other; the newer is the download's
+        out['version'] = max(out.get('version', '0'), books[0]['version'], key=lambda v: [int(n) for n in v.split('.')])
     os.makedirs(CACHE, exist_ok=True)
     with open(cached, 'w', encoding='utf-8') as f:
         json.dump(out, f, ensure_ascii=False)
@@ -285,6 +311,14 @@ def main():
         t['language']['native'] = NATIVE[t['lang']]
     skipped = []
 
+    # A copy that comes in incomplete leaves the whole one taken before, untouched, until the source's is whole again
+    def keep_before(tid, why):
+        before = next((t for t in listed if t['id'] == tid), None)
+        if before:
+            catalogue.append(before)
+        skipped.append(why + ('; the copy taken before kept' if before else ''))
+        print(f'skipped {why}', flush=True)
+
     for key in keys():
         by = {}
         for sura, aya, text in rows(key):
@@ -292,11 +326,11 @@ def main():
         tid = KEPT_IDS.get(key, key)
         gap = write_whole(tid, by, counts)
         if gap:
-            skipped.append(f'{key}: {gap}')
-            print(f'skipped {key}: {gap}', flush=True)
+            keep_before(tid, f'{key}: {gap}')
             continue
 
         c = credit(key)
+        e = edition(key)
         if not c['ar']:
             raise SystemExit(f'{key}: no Arabic title to credit it by')
         name = {'en': c['en'][1] if c['en'] else c['ar'][1], 'ar': c['ar'][1]}
@@ -315,6 +349,8 @@ def main():
             'name': name,
             'source': 'quranenc',
             'key': key,
+            'title': e['title'],
+            'version': e['version'],
         })
         print(f'{tid:24} {c["ar"][0]} · {c["ar"][1]}', flush=True)
 
@@ -325,8 +361,7 @@ def main():
         tid = 'tanzil-' + key.replace('.', '-')
         gap = write_whole(tid, by, counts)
         if gap:
-            skipped.append(f'{key}: {gap}')
-            print(f'skipped {key}: {gap}', flush=True)
+            keep_before(tid, f'{key}: {gap}')
             continue
         catalogue.append({
             'id': tid, 'lang': iso,
@@ -355,8 +390,8 @@ def main():
     # Folders no longer in the list (a translation with no source left) go too
     kept = {t['id'] for t in catalogue}
     for d in os.listdir(os.path.join(DATA, 'translations')):
-        if d not in kept:
-            path = os.path.join(DATA, 'translations', d)
+        path = os.path.join(DATA, 'translations', d)
+        if os.path.isdir(path) and d not in kept:
             for f in os.listdir(path):
                 os.remove(os.path.join(path, f))
             os.rmdir(path)
