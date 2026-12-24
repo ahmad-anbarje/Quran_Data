@@ -20,7 +20,7 @@ python tools/sync.py --check all    # find copies that drifted, and files with n
 node tools/check-updates.js         # see what the sources have new
 ```
 
-`python tools/fix_timing.py <recitation> [surah ...]` finds where a timing file starts an ayah inside the voice, and with `--write` moves it into the pause; it lists the ones to hear.
+To hear and correct where each ayah starts in a recitation, run `python tools/timing_review/server.py` and open http://localhost:4880. `tools/fix_timing.py` is the check behind it.
 
 After rebuilding the mushaf, also run `python tools/glyphs.py` and `python tools/check_v4.py`.
 

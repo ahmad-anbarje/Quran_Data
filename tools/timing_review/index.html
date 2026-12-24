@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>مراجعة توقيت التلاوات</title>
+<link rel="stylesheet" href="review.css">
+<header>
+  <h1>مراجعة توقيت التلاوات</h1>
+  <label>القارئ <select id="recitation"></select></label>
+</header>
+<nav id="kinds" hidden>
+  <button type="button" data-kind="doubtful">تحتاج سماعك <b></b></button>
+  <button type="button" data-kind="changed">صحّحها الفحص <b></b></button>
+</nav>
+<p id="says" role="status">جارٍ التحميل…</p>
+<main id="one" hidden>
+  <p id="about"></p>
+  <div class="ayahs">
+    <p><span>تنتهي الآية</span><q id="before"></q></p>
+    <p><span>وتبدأ بعدها</span><q id="after"></q></p>
+  </div>
+  <canvas id="wave" tabindex="0" role="slider" aria-label="بداية الآية"></canvas>
+  <p class="hint">الخط الأخضر هو بداية الآية. اسحبه، أو اضغط على وقفة مظللة فينتقل إليها. الخط الرمادي مكانه الحالي في الملف.</p>
+  <div class="row">
+    <button type="button" id="hear-end">سماع نهاية السابقة</button>
+    <button type="button" id="hear-start">سماع بداية الآية</button>
+    <button type="button" id="hear-was">سماع المكان الحالي</button>
+  </div>
+  <div class="row">
+    <button type="button" id="right" class="main">صحيح، احفظ وانتقل للتالية</button>
+    <button type="button" id="skip">تخطٍّ</button>
+    <button type="button" id="last">السابقة</button>
+  </div>
+</main>
+<section id="all" hidden>
+  <p>اسمع بعضها، وإن كانت صحيحة فاحفظ الباقي مرة واحدة.</p>
+  <button type="button" id="settle-all"></button>
+</section>
+<footer>التعديل يُحفظ في ملفات هذا الكمبيوتر، ولا يصل إلى الموقع والتطبيقات قبل رفعه.</footer>
+<script src="review.js"></script>
+</html>

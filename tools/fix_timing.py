@@ -1,12 +1,10 @@
-"""Moves the places where one ayah gives way to the next into the reciter's own pauses, where a timing file has them inside the voice.
+"""Finds where a timing file starts an ayah inside the voice, and the reciter's own pause where it belongs.
 
-  python tools/fix_timing.py <recitation> [surah ...]           say what would change
-  python tools/fix_timing.py --write <recitation> [surah ...]   change data/recitation/timing/
-  --heard <folder>   where each recording's loudness is kept once measured (default: .heard/, not in git)
+  python tools/fix_timing.py <recitation> [surah ...]     say what it would move, and what it leaves for a person to hear
 
-A pause is taken for a boundary only where the next ayah's first word is timed close to its end. Where a whole run of
-ayahs is timed early or late together, their words move with them. What is left in doubt is listed, for a person to hear.
-Needs ffmpeg and numpy.
+tools/timing_review/server.py is the page for hearing those places and saving them.
+A pause is taken for a start only where the ayah's first word is timed close to its end. Where a whole run of ayahs is
+timed early or late together, their words move with them. Needs ffmpeg and numpy.
 """
 import argparse, json, os, subprocess
 from concurrent.futures import ThreadPoolExecutor
@@ -15,34 +13,36 @@ import numpy as np
 
 HOME = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TIMING = os.path.join(HOME, 'data', 'recitation', 'timing')
+KEPT = os.path.join(HOME, '.heard')     # each recording's loudness once measured, not in git
 AUDIO = 'https://audio.readqurantoday.com'
 STEP = 20            # ms a loudness reading covers
 LEAST_PAUSE = 80     # ms
 WIDE = 6000          # ms a first word may lie from its pause
 LATE = 140           # ms after the voice starts that a first word is usually timed
 NEAR = 450           # ms from that within which the words need no moving
+SHALLOW = 6          # dB under the voice that is still a breath, in a mosque whose echo fills it
 LEAD = 200           # ms of the pause an ayah starts with, and the gap the files keep before it
 
 
-def heard(recitation, surah, kept):
+def heard(recitation, surah):
     """The recording's loudness in dB, one reading each STEP."""
-    path = os.path.join(kept, f'{recitation}_{surah:03}.npy')
+    path = os.path.join(KEPT, f'{recitation}_{surah:03}.npy')
     if not os.path.exists(path):
         done = subprocess.run(['ffmpeg', '-v', 'error', '-i', f'{AUDIO}/{recitation}/{surah:03}.mp3', '-f', 's16le', '-ac', '1', '-ar', '8000', '-'],
                               capture_output=True, check=True)
         wave = np.frombuffer(done.stdout, '<i2').astype(np.float32)
         n = 8 * STEP
         wave = wave[:len(wave) // n * n].reshape(-1, n)
-        os.makedirs(kept, exist_ok=True)
+        os.makedirs(KEPT, exist_ok=True)
         np.save(path, (10 * np.log10(np.maximum(1, (wave ** 2).mean(1)) / 32768 ** 2)).astype(np.int8))
     return np.load(path).astype(float)
 
 
-def pauses(loud):
-    """Stretches well under the voice around them, as (start, end) in ms."""
+def pauses(loud, under=10):
+    """Stretches at least `under` dB below the voice around them, as (start, end) in ms."""
     block = 5000 // STEP
     voice = [np.percentile(loud[max(0, i - block):i + 2 * block], 80) for i in range(0, len(loud), block)]
-    quiet = loud < np.repeat(voice, block)[:len(loud)] - 10
+    quiet = loud < np.repeat(voice, block)[:len(loud)] - under
     edges = np.flatnonzero(np.diff(np.r_[0, quiet.astype(int), 0]))
     return [(int(a) * STEP, int(b) * STEP) for a, b in zip(edges[::2], edges[1::2]) if (b - a) * STEP >= LEAST_PAUSE]
 
@@ -100,11 +100,11 @@ def between(path, i, word, found):
     return (pause[1] - word, pause) if abs(pause[1] - due) < 2 * NEAR else (None, None)
 
 
-def fixed(timing, loud):
+def fixed(timing, loud, runs=True):
     """The timing with its boundaries in the pauses, what was changed, and the ayahs whose start a person should hear."""
-    found = pauses(loud)
+    found, dips = pauses(loud), pauses(loud, SHALLOW)
     path, ayahs = matched(timing, found), [list(one) for one in timing['ayah']]
-    together, changed, doubtful = moved_together(path), [], []
+    together, changed, doubtful = moved_together(path) if runs else set(), [], []
     for i in sorted(together):
         if path[i][0] is None:
             path[i] = between(path, i, ayahs[i + 1][0] + timing['word'][i + 1][0], found)
@@ -112,7 +112,7 @@ def fixed(timing, loud):
     off = [0] * (len(ayahs) + 1)
     for i, (far, pause) in enumerate(path):
         ayah, start = i + 2, ayahs[i + 1][0]
-        inside = any(a - STEP <= start <= b + STEP for a, b in found)
+        inside = any(a - STEP <= start <= b + STEP for a, b in dips)
         sure = far is not None and (abs(far + LATE) <= NEAR and pause[1] - pause[0] >= 2 * LEAST_PAUSE or i in together)
         if i in together:
             off[i + 1] = far + LATE
@@ -122,8 +122,15 @@ def fixed(timing, loud):
             doubtful.append(ayah)
             continue
         begin = max(pause[0], pause[1] - LEAD)
+        # Past an ayah's other end: the file has more wrong here than a start
+        if not ayahs[i][0] < begin < ayahs[i + 1][1] and i not in together:
+            doubtful.append(ayah)
+            continue
         ayahs[i + 1][0], ayahs[i][1] = begin, max(pause[0], begin - LEAD)
         changed.append(ayah)
+    # Runs that would lay one ayah over another were read wrongly
+    if runs and any(b[0] <= a[0] or b[0] >= b[1] and i in together for i, (a, b) in enumerate(zip(ayahs, ayahs[1:]))):
+        return fixed(timing, loud, runs=False)
     # The last run reaches the surah's end
     off[-1] = off[-2]
     words = []
@@ -131,37 +138,32 @@ def fixed(timing, loud):
         old, new = timing['ayah'][i], ayahs[i]
         span, out = max(1, old[1] - old[0]), []
         ends = off[i + 1] if off[i] else 0
+        if new[0] == old[0] and not off[i]:
+            words.append(steps)
+            continue
         for ms, word in zip(steps[::2], steps[1::2]):
             shift = off[i] + (ends - off[i]) * min(1, max(0, ms / span))
-            out += [max(0, round(old[0] + ms + shift - new[0])), word]
+            out += [max(min(0, ms), round(old[0] + ms + shift - new[0])), word]
         words.append(out)
     return {**timing, 'ayah': ayahs, 'word': words}, changed, doubtful
+
+
+def looked_at(recitation, surah):
+    with open(os.path.join(TIMING, str(surah), f'{surah:03}.{recitation}.timing.json'), encoding='utf-8') as file:
+        return surah, *fixed(json.load(file), heard(recitation, surah))[1:]
 
 
 def main():
     ask = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ask.add_argument('recitation')
     ask.add_argument('surahs', nargs='*', type=int)
-    ask.add_argument('--write', action='store_true')
-    ask.add_argument('--heard', default=os.path.join(HOME, '.heard'))
     args = ask.parse_args()
-
-    def one(surah):
-        path = os.path.join(TIMING, str(surah), f'{surah:03}.{args.recitation}.timing.json')
-        with open(path, encoding='utf-8') as file:
-            timing = json.load(file)
-        new, changed, doubtful = fixed(timing, heard(args.recitation, surah, args.heard))
-        if args.write and changed:
-            with open(path, 'w', encoding='utf-8', newline='') as file:
-                json.dump(new, file, ensure_ascii=False, separators=(',', ':'))
-        return surah, changed, doubtful
-
     with ThreadPoolExecutor(4) as pool:
-        done = list(pool.map(one, args.surahs or range(1, 115)))
+        done = list(pool.map(lambda surah: looked_at(args.recitation, surah), args.surahs or range(1, 115)))
     for surah, changed, doubtful in done:
         if changed or doubtful:
-            print(f'{surah}: moved {len(changed)}' + (f', to hear: {", ".join(map(str, doubtful))}' if doubtful else ''))
-    print(f'{args.recitation}: moved {sum(len(c) for _, c, _ in done)}, to hear {sum(len(d) for _, _, d in done)}')
+            print(f'{surah}: to move {len(changed)}' + (f', to hear: {", ".join(map(str, doubtful))}' if doubtful else ''))
+    print(f'{args.recitation}: to move {sum(len(c) for _, c, _ in done)}, to hear {sum(len(d) for _, _, d in done)}')
 
 
 if __name__ == '__main__':
