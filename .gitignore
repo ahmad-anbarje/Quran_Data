@@ -3,3 +3,6 @@ __pycache__/
 
 # The King Fahd Complex program the v4 fonts were checked against; downloaded again from its source.txt
 other sources/
+
+# Loudness of the recordings, measured again by tools/fix_timing.py
+.heard/
