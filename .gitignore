@@ -6,3 +6,6 @@ other sources/
 
 # Loudness of the recordings, measured again by tools/fix_timing.py
 .heard/
+
+# Newer timings waiting to be heard and approved at tools/timing_review
+.new/

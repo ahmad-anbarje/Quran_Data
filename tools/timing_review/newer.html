@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>التوقيت الحالي والجديد</title>
+<link rel="stylesheet" href="review.css">
+<header>
+  <h1>التوقيت: الحالي والجديد</h1>
+  <label>القارئ <select id="recitation"></select></label>
+</header>
+<p class="hint">التوقيت الجديد من المصدر نفسه (QUL) بعد أن صحّحه. الصوت واحد، والكلمة تُضاء في السطرين معًا فترى الفرق.</p>
+<nav id="kinds" hidden></nav>
+<p id="says" role="status">جارٍ التحميل…</p>
+<main id="one" hidden>
+  <p id="about"></p>
+  <p id="why" class="hint"></p>
+  <section class="way" data-way="now"><h2>الحالي</h2><p class="words"></p></section>
+  <section class="way" data-way="new"><h2>الجديد</h2><p class="words"></p></section>
+  <div class="row">
+    <button type="button" id="play" class="main">تشغيل الآية</button>
+    <button type="button" id="play-end">آخر الآية فقط</button>
+    <button type="button" id="last">السابقة</button>
+    <button type="button" id="next">التالية</button>
+  </div>
+  <label class="keep"><input type="checkbox" id="keep"> أبقِ الحالي لهذه الآية</label>
+</main>
+<section id="all" hidden>
+  <p id="sum"></p>
+  <button type="button" id="take" class="main"></button>
+</section>
+<footer>لا يتغيّر شيء قبل الاعتماد. وبعده يُحفظ التوقيت في ملفات هذا الكمبيوتر، ولا يصل إلى الموقع والتطبيقات قبل رفعه.</footer>
+<script src="newer.js"></script>
+</html>

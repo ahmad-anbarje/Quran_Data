@@ -3,6 +3,7 @@
   python tools/timing_review/server.py     then open http://localhost:4880
 
 What is saved goes straight into data/recitation/timing/; `python tools/sync.py web android` takes it to the apps.
+Newer timings from their source are heard beside the present ones, and approved, at http://localhost:4880/newer.html
 Ayahs a person has settled are kept in heard.json, and are not asked about again. Needs ffmpeg and numpy.
 """
 import json, os, sys, threading
@@ -13,6 +14,7 @@ from urllib.parse import parse_qs, urlparse
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE))
 import fix_timing as fix
+import newer
 
 PORT = 4880
 SETTLED = os.path.join(HERE, 'heard.json')
@@ -177,17 +179,38 @@ class Handler(SimpleHTTPRequestHandler):
                         ayahs[f'{parts[0]}:{parts[1]}'] = parts[2]
             return self.send({'recitations': read(os.path.join(data, 'recitation', 'recitations.json'))['recitations'], 'ayahs': ayahs,
                               'surahs': [one['name'] for one in read(os.path.join(data, 'quran', 'surahs.json'))]})
+        if url.path.startswith('/api/newer/'):
+            return self.send(self.newer(url.path.rsplit('/', 1)[1], asked))
         if url.path == '/api/state':
             return self.send(review.state(asked['recitation']))
         if url.path == '/api/look':
             return self.send(review.look(asked['recitation'], int(asked['surah']), int(asked['ayah'])))
         super().do_GET()
 
+    def newer(self, what, asked):
+        if what == 'start':
+            data = os.path.join(fix.HOME, 'data')
+            waiting = newer.waiting()
+            return {'recitations': [one for one in read(os.path.join(data, 'recitation', 'recitations.json'))['recitations'] if one['id'] in waiting],
+                    'surahs': [one['name'] for one in read(os.path.join(data, 'quran', 'surahs.json'))]}
+        if what == 'compare':
+            return {'places': newer.compared(asked['recitation']), 'kept': newer.kept(asked['recitation'])}
+        return newer.look(asked['recitation'], int(asked['surah']), int(asked['ayah']))
+
     def do_POST(self):
         # Another site open in the browser must not write here
-        if self.headers.get('Origin') not in (f'http://localhost:{PORT}', f'http://127.0.0.1:{PORT}') or self.path != '/api/settle':
+        if self.headers.get('Origin') not in (f'http://localhost:{PORT}', f'http://127.0.0.1:{PORT}') or self.path not in ('/api/settle', '/api/newer/keep', '/api/newer/take'):
             return self.send({}, 403)
         asked = json.loads(self.rfile.read(int(self.headers['Content-Length'])))
+        if self.path != '/api/settle':
+            if asked['recitation'] not in newer.waiting():
+                return self.send({}, 400)
+            with writing:
+                if self.path.endswith('keep'):
+                    newer.keep(asked['recitation'], asked['surah'], asked['ayah'], asked['on'])
+                else:
+                    newer.take(asked['recitation'])
+            return self.send({})
         places = asked.get('places')
         if places is None:
             left = review.state(asked['recitation'])['changed']

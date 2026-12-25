@@ -22,6 +22,8 @@ node tools/check-updates.js         # see what the sources have new
 
 To hear and correct where each ayah starts in a recitation, run `python tools/timing_review/server.py` and open http://localhost:4880. `tools/fix_timing.py` is the check behind it.
 
+When QUL corrects its timings: `node scripts/fetch-qul-timing.js` in the website fetches them into `.new/`, and http://localhost:4880/newer.html, from the same server, plays each ayah that differs with the present and the newer timing side by side. Approving a recitation there writes it into `data/`; then run `python tools/sync.py web android`.
+
 After rebuilding the mushaf, also run `python tools/glyphs.py` and `python tools/check_v4.py`.
 
 ## Folders
