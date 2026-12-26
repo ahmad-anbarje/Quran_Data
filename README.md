@@ -101,8 +101,8 @@ Written by `python tools/origins.py`; do not edit by hand.
 | File | Used for | How | From |
 |---|---|---|---|
 | `meaning/en/` | Each word's English meaning, on the website | Downloaded | [npm: English word meanings](https://www.npmjs.com/package/@kmaslesa/holy-quran-word-by-word-full-data) |
-| `meaning/<lang>/` | Each word's meaning in other languages | Downloaded | [Quran.com API](https://api.quran.com) |
-| `pronunciation/latin/` | How each word sounds, in Latin letters, on the website | Downloaded | [Quran.com API](https://api.quran.com) |
+| `meaning/<lang>/` | Each word's meaning in other languages | Downloaded | [Quran.com: word meanings and pronunciation](https://api.quran.com) |
+| `pronunciation/latin/` | How each word sounds, in Latin letters, on the website | Downloaded | [Quran.com: word meanings and pronunciation](https://api.quran.com) |
 | `lists/meaning-en.txt` | Each word's English meaning, in Android | Made by `build_word_lists.py` | `meaning/en/` |
 | `lists/pronunciation-latin.txt` | How each word sounds, in Latin letters, in Android | Made by `build_word_lists.py` | `pronunciation/latin/` |
 | `lists/pronunciation-hindi.txt` | How each word sounds, in Hindi letters, in Android | Made by `build_hindi_pronunciation.py` | `data/quran/text-uthmani.txt` |
@@ -112,7 +112,7 @@ Written by `python tools/origins.py`; do not edit by hand.
 | File | Used for | How | From |
 |---|---|---|---|
 | `recitations.json` | The reciters to choose from | By hand | The reciters on our audio server |
-| `timing/` | When each ayah and word is recited, to follow the recitation | Downloaded | [Quran.com and QUL: recitation timings](https://quran.com) |
+| `timing/` | When each ayah and word is recited, to follow the recitation | Downloaded | [QUL: recitation timings](https://qul.tarteel.ai/resources/recitation) |
 
 ### sources/mushaf/
 
