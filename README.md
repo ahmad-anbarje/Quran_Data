@@ -51,7 +51,7 @@ Written by `python tools/origins.py`; do not edit by hand.
 |---|---|---|---|
 | `text-uthmani.txt` | The Arabic text with full marks: text pages, sharing ayahs, AI answers | Downloaded | [Tanzil: Quran text](https://tanzil.net/download/) |
 | `text-simple.txt` | The Arabic text without marks, for search | Downloaded | [Tanzil: Quran text](https://tanzil.net/download/) |
-| `surahs.json` | The surah list: names, ayah counts and pages | Made by `build-surahs.js` | [Quran.com API](https://api.quran.com), [alquran.cloud](https://alquran.cloud), `data/mushaf/v4/app/layout.json` |
+| `surahs.json` | The surah list: names, ayah counts and pages | Made by `build-surahs.js` | [Quran.com: surah list and v2 layout](https://api.quran.com), [alquran.cloud](https://alquran.cloud), `data/mushaf/v4/app/layout.json` |
 
 ### data/mushaf/v4/
 
@@ -118,8 +118,8 @@ Written by `python tools/origins.py`; do not edit by hand.
 
 | File | Used for | How | From |
 |---|---|---|---|
-| `quran-qcf4/` | Input for building the v4 layout | Downloaded | [npm: v4 layout (quran-qcf4)](https://www.npmjs.com/package/quran-qcf4) |
-| `qul-v4-layout/` | Reference the v4 layout is checked against | Downloaded | [QUL: v4 layout](https://qul.tarteel.ai/resources/mushaf-layout/19) |
-| `v2-layout.json` | Input for the Tajweed layout, whose fonts number glyphs by its codes | Downloaded | [Quran.com API](https://api.quran.com) |
+| `quran-qcf4/` | Input for building the v4 layout | Downloaded | [quran-qcf4 (npm): v4 layout](https://www.npmjs.com/package/quran-qcf4) |
+| `qul-v4-layout/` | Reference the v4 layout is checked against | Downloaded | [QUL: v4 layout, for checking ours](https://qul.tarteel.ai/resources/mushaf-layout/19) |
+| `v2-layout.json` | Input for the Tajweed layout, whose fonts number glyphs by its codes | Downloaded | [Quran.com: surah list and v2 layout](https://api.quran.com) |
 | `end-pages.txt` | Input for building the end pages | By hand | Typed from the mushaf's last pages |
 <!-- /origins -->
