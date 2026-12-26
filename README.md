@@ -112,6 +112,7 @@ Written by `python tools/origins.py`; do not edit by hand.
 | File | Used for | How | From |
 |---|---|---|---|
 | `recitations.json` | The reciters to choose from | By hand | The reciters on our audio server |
+| `timing/*/*.ali-al-hudhaify.timing.json` | When each ayah and word of Ali Al-Hudhaify's is recited | Downloaded | [quran-word-align by Voltaro Studio (CC BY 4.0): timings of mp3quran.net's recordings](https://huggingface.co/datasets/voltarostudio/quran-word-timings-mp3quran) |
 | `timing/` | When each ayah and word is recited, to follow the recitation | Downloaded | [QUL: recitation timings](https://qul.tarteel.ai/resources/recitation) |
 
 ### sources/mushaf/
